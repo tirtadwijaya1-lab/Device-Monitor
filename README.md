@@ -1,12 +1,12 @@
 # Secure Telemetry & Device Health Monitor
 
-A modular Native Kotlin Android App with background telemetry engine and monitoring dashboard built to demonstrate **code-as-a-library (Modular)**, **background batching & Work Manager**, and **SSL pinning**.
+A modular Native Kotlin Android App with background telemetry engine and monitoring dashboard built to demonstrate **code-as-a-library (Modular)**, **background batching**, and **application-layer security**.
 
 ---
 
 ## Overview & Goals
 
-Frequent real-time telemetry calls from mobile clients drain device battery and create high backend server costs. At the same time, enterprise terminal applications require strict protection against Man-in-the-Middle (MITM) attacks and compromised runtime environments.
+Frequent real-time telemetry calls from mobile clients drain device battery and create high backend server costs (read/write). At the same time, enterprise terminal applications require strict protection against Man-in-the-Middle (MITM) attacks and compromised runtime environments.
 
 **Device Monitor** solves both challenges by:
 1. **Queuing & Batching Locally:** Capturing device health and operational events into a local **Room** database and flushing them in single batched JSON payloads via **Android WorkManager**—drastically reducing API call volume.
@@ -16,11 +16,10 @@ Frequent real-time telemetry calls from mobile clients drain device battery and 
 
 ## Key Engineering Highlights
 
-* **Modular "Code as a Library" Architecture:** Decoupled into independent Android library modules (`:core:security`, `:core:network`, `:feature:telemetry`) with strict `internal` visibility boundaries so networking implementation details never leak into feature layers.
+* **Modular "Code as a Library" Architecture:** Decoupled into independent Android library modules (`:core:security`, `:core:network`, `:feature:telemetry`) with unidirectional dependencies so core networking and security layers can be reused across features.
 * **Dynamic SSL Certificate Pinning:** Abstracts pin retrieval behind `CertificatePinProvider` so SHA-256 public key hashes can be rotated remotely without forcing an app store update.
 * **Runtime Device Integrity Gate:** Synchronously checks for `su` binaries, `test-keys` build tags, and known root management packages before allowing background syncs.
 * **Resilient Background Execution:** Uses `HiltWorker` (`CoroutineWorker`) with network connectivity constraints, battery-not-low checks, exponential backoff retries on `5xx`/network timeouts, and max-attempt guards (`runAttemptCount`).
-* **Automated Testing & CI/CD:** Includes JVM unit and integration tests using **MockK** and **OkHttp `MockWebServer`** (verifying batch cleanup, `503` retries, and `SSLPeerUnverifiedException` enforcement), automated via **GitHub Actions**.
 
 ---
 
